@@ -9,20 +9,31 @@ use PHPUnit\Framework\TestCase;
 
 final class CategoryToolTest extends TestCase
 {
-    public function testFindAllCategoryOrderAlphabetical( ): void
+    public function testListsCategoriesUsingRepositoryOrder(): void
     {
-        // Arrange
         $repository = $this->createMock(CategoryRepository::class);
-
         $repository->expects($this->once())
             ->method('findAllCategoryOrderAlphabetical')
             ->with('ASC')
-            ->willReturn([ ]);
+            ->willReturn([
+                (new Category())->setName('Polar'),
+                (new Category())->setName('Science Fiction'),
+            ]);
 
-        $tool = new CategoryTool($repository);
-        // Act
-        $result = $tool->listCategories();
-        // Assert
-        $this->assertSame([],$result);
+        self::assertSame([
+            ['id' => null, 'name' => 'Polar'],
+            ['id' => null, 'name' => 'Science Fiction'],
+        ], (new CategoryTool($repository))->listCategories());
+    }
+
+    public function testEmptyCatalogueReturnsEmptyList(): void
+    {
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->expects($this->once())
+            ->method('findAllCategoryOrderAlphabetical')
+            ->with('ASC')
+            ->willReturn([]);
+
+        self::assertSame([], (new CategoryTool($repository))->listCategories());
     }
 }
